@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Простая игра «Змейка»</title>
+    <style>
+        body { margin:0; background:#111; display:flex; justify-content:center; align-items:center; height:100vh; }
+        canvas { background:#222; border:2px solid #fff; }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="400" height="400"></canvas>
+
+    <script>
+        // ==== JavaScript-код игры ====
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const grid = 20;               // размер клетки
+        let count = 0;
+        let score = 0;
+
+        // начальная позиция змейки
+        let snake = [{x: 200, y: 200}];
+        let dx = grid, dy = 0;         // направление движения
+        let food = randomFood();
+
+        // основной цикл
+        let game = setInterval(draw, 100);
+
+        // управление стрелками
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp'    && dy === 0) { dx = 0; dy = -grid; }
+            if (e.key === 'ArrowDown'  && dy === 0) { dx = 0; dy =  grid; }
+            if (e.key === 'ArrowLeft'  && dx === 0) { dx = -grid; dy = 0; }
+            if (e.key === 'ArrowRight' && dx === 0) { dx =  grid; dy = 0; }
+        });
+
+        function draw() {
+            // двигаем змейку
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            snake.unshift(head);
+
+            // если съели еду
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                food = randomFood();
+            } else {
+                snake.pop();
+            }
+
+            // проверка столкновений
+            if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height ||
+                snake.slice(1).some(s => s.x === head.x && s.y === head.y)) {
+                clearInterval(game);
+                alert('Игра окончена! Счёт: ' + score);
+                return;
+            }
+
+            // отрисовка
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = '#0f0';
+            snake.forEach(s => ctx.fillRect(s.x, s.y, grid-2, grid-2));
+
+            ctx.fillStyle = '#f00';
+            ctx.fillRect(food.x, food.y, grid-2, grid-2);
+
+            ctx.fillStyle = '#fff';
+            ctx.font = '20px sans-serif';
+            ctx.fillText('Счёт: ' + score, 10, 30);
+        }
+
+        function randomFood() {
+            return {
+                x: Math.floor(Math.random() * canvas.width / grid) * grid,
+                y: Math.floor(Math.random() * canvas.height / grid) * grid
+            };
+        }
+    </script>
+</body>
+</html>
